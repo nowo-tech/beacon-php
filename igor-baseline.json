@@ -188,6 +188,10 @@
       {
         "message": "Function 'ini_set' modifies the global PHP process state.",
         "reason": "The process error / exception / shutdown handlers are the feature; one per init(), restored by unregister(), reserved memory bounded."
+      },
+      {
+        "message": "Mutation of state 'static::$registered' in ErrorHandler::unregister()",
+        "reason": "Removal only: releases the handler that registerShutdownFunction() kept alive."
       }
     ],
     "src/Http/BeaconMiddleware.php": [
@@ -212,6 +216,10 @@
       {
         "message": "Mutation of state 'known' in IngestPathResolver::learn()",
         "reason": "Process-wide on purpose: a server capability per target (target => bool), at most 32 entries, no key, secret, request, user or tenant data; reset() forgets it."
+      },
+      {
+        "message": "Mutation of state 'known' in IngestPathResolver::versionedAnswered()",
+        "reason": "Removal only: forgets a target whose route is gone, so that it is probed again; learn() keeps at most 32 entries."
       }
     ],
     "src/Request/GlobalsRequestContextProvider.php": [
@@ -242,6 +250,10 @@
       {
         "message": "Mutation of state 'extra' in Scope::setExtra()",
         "reason": "Request state (tags, user, extra), cleared by Client::reset() (WorkerRequestLoopTest)."
+      },
+      {
+        "message": "Mutation of state 'tags' in Scope::removeTag()",
+        "reason": "Removal only: drops one tag of the request state that Client::reset() clears."
       }
     ],
     "src/Span/SpanBuffer.php": [
@@ -336,6 +348,10 @@
       {
         "message": "Mutation of state 'dropped' in QueuedTransport::evictOldest()",
         "reason": "Bounded queue (100 envelopes / 10 MiB, oldest evicted) of already-scrubbed bodies with its failure counters; drained by flush() and close()."
+      },
+      {
+        "message": "Mutation of state 'queue' in QueuedTransport::evictOldest()",
+        "reason": "Removal only: evicts the oldest body, which is what keeps the queue bounded (100 envelopes / 10 MiB)."
       }
     ],
     "src/Transport/SymfonyHttpClientTransport.php": [
@@ -346,6 +362,10 @@
       {
         "message": "Usage of __destruct() magic method is dangerous in Worker mode.",
         "reason": "Pending async requests, bounded by $maxPending; __destruct() finalises them and never throws."
+      },
+      {
+        "message": "Mutation of state 'pending' in SymfonyHttpClientTransport::flush()",
+        "reason": "Removal only: takes each pending request (at most $maxPending) to finish or cancel it."
       }
     ]
   }

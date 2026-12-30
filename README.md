@@ -99,6 +99,7 @@ make down
 - [PSR evaluation (REQ-CS-007)](docs/PSR.md)
 - [FrankenPHP worker audit (kernel not reset)](docs/FRANKENPHP-WORKER-AUDIT.md)
 - [Security policy (reporting)](.github/SECURITY.md)
+- [GitHub Actions CI requirements](docs/GITHUB_CI.md)
 
 ## Tests and coverage
 

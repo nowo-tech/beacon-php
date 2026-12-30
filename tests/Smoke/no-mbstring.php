@@ -17,7 +17,7 @@ require dirname(__DIR__, 2) . '/vendor/autoload.php';
 
 if (extension_loaded('mbstring')) {
     fwrite(\STDERR, "ext-mbstring is loaded: this check must run without it.\n");
-    exit(1);
+    exit(1); // @phpstan-ignore frankenphp.classic.noExitOrDie (command line script, never served)
 }
 
 $transport = new class implements TransportInterface {
@@ -43,18 +43,18 @@ $id = $client->captureMessage('smoke without mbstring');
 
 if ($id === null || count($transport->bodies) !== 1) {
     fwrite(\STDERR, "No envelope was sent.\n");
-    exit(1);
+    exit(1); // @phpstan-ignore frankenphp.classic.noExitOrDie (command line script, never served)
 }
 
 $body = $transport->bodies[0];
 if (!str_contains($body, 'smoke without mbstring')) {
     fwrite(\STDERR, "The envelope does not carry the message.\n");
-    exit(1);
+    exit(1); // @phpstan-ignore frankenphp.classic.noExitOrDie (command line script, never served)
 }
 foreach (explode("\n", trim($body)) as $line) {
     if (json_decode($line, true) === null) {
         fwrite(\STDERR, "An envelope line is not valid JSON (broken UTF-8 truncation?).\n");
-        exit(1);
+        exit(1); // @phpstan-ignore frankenphp.classic.noExitOrDie (command line script, never served)
     }
 }
 

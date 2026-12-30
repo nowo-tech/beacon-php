@@ -41,7 +41,7 @@ final class IngestPathResolver
 {
     public const MAX_ENTRIES = 32;
 
-    private static ?self $shared = null;
+    private static ?self $shared = null; // @phpstan-ignore frankenphp.worker.noMutableStaticProperty (process-wide on purpose, holds at most 32 targets and no request data)
 
     /** @var array<string, bool> target => true when the target serves the versioned paths */
     private array $known = [];
@@ -62,7 +62,7 @@ final class IngestPathResolver
      */
     public static function shared(): self
     {
-        return self::$shared ??= new self();
+        return self::$shared ??= new self(); // @phpstan-ignore frankenphp.worker.noMutableStaticProperty (process-wide on purpose, holds at most 32 targets and no request data)
     }
 
     /**

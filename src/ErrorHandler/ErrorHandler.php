@@ -84,7 +84,7 @@ final class ErrorHandler
     private const OOM_EXTRA_BYTES = 5 * 1024 * 1024;
 
     /** @var array<int, self> handlers with a shutdown function, until unregister() */
-    private static array $registered = [];
+    private static array $registered = []; // @phpstan-ignore frankenphp.worker.noMutableStaticProperty (one entry per registered handler, removed by unregister())
 
     private ?ClientInterface $client;
 
@@ -158,7 +158,7 @@ final class ErrorHandler
         }
 
         $this->errorHandlerInstalled = true;
-        $this->previousErrorHandler  = set_error_handler($this->handleError(...));
+        $this->previousErrorHandler  = set_error_handler($this->handleError(...)); // @phpstan-ignore frankenphp.worker.noSetErrorExceptionHandler (the handler is the feature, unregister() restores the previous one)
     }
 
     public function registerExceptionHandler(): void
@@ -168,7 +168,7 @@ final class ErrorHandler
         }
 
         $this->exceptionHandlerInstalled = true;
-        $this->previousExceptionHandler  = set_exception_handler($this->handleException(...));
+        $this->previousExceptionHandler  = set_exception_handler($this->handleException(...)); // @phpstan-ignore frankenphp.worker.noSetErrorExceptionHandler (the handler is the feature, unregister() restores the previous one)
     }
 
     public function registerShutdownFunction(): void
@@ -181,8 +181,8 @@ final class ErrorHandler
         $this->reservedMemory     = str_repeat('x', self::RESERVED_MEMORY_BYTES);
         // Kept alive until unregister(), even when the caller drops the returned handler (a fatal-only handler has no
         // set_*_handler closure holding it). The shutdown function itself only holds a weak reference.
-        self::$registered[spl_object_id($this)] = $this;
-        register_shutdown_function(self::dispatchShutdown(...), WeakReference::create($this));
+        self::$registered[spl_object_id($this)] = $this; // @phpstan-ignore frankenphp.worker.noMutableStaticProperty (one entry per registered handler, removed by unregister())
+        register_shutdown_function(self::dispatchShutdown(...), WeakReference::create($this)); // @phpstan-ignore frankenphp.worker.noRegisterShutdownFunction (fatal errors are only visible at shutdown, a weak reference lets unregister() detach it)
     }
 
     /**
@@ -451,7 +451,7 @@ final class ErrorHandler
 
     private function isCurrentErrorHandler(): bool
     {
-        $current = set_error_handler(static fn (): bool => false);
+        $current = set_error_handler(static fn (): bool => false); // @phpstan-ignore frankenphp.worker.noSetErrorExceptionHandler (probe only, the next line restores the handler)
         restore_error_handler();
 
         return $current instanceof Closure && $this->isOwnHandler($current, 'handleError');
@@ -459,7 +459,7 @@ final class ErrorHandler
 
     private function isCurrentExceptionHandler(): bool
     {
-        $current = set_exception_handler(null);
+        $current = set_exception_handler(null); // @phpstan-ignore frankenphp.worker.noSetErrorExceptionHandler (probe only, the next line restores the handler)
         restore_exception_handler();
 
         return $current instanceof Closure && $this->isOwnHandler($current, 'handleException');
@@ -484,6 +484,6 @@ final class ErrorHandler
             return;
         }
 
-        @ini_set('memory_limit', (string) (memory_get_usage(true) + self::OOM_EXTRA_BYTES));
+        @ini_set('memory_limit', (string) (memory_get_usage(true) + self::OOM_EXTRA_BYTES)); // @phpstan-ignore frankenphp.worker.noPersistentIniSet (only after an out-of-memory fatal, when the process is ending)
     }
 }

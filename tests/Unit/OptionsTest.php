@@ -30,9 +30,9 @@ final class OptionsTest extends TestCase
 {
     protected function tearDown(): void
     {
-        putenv('BEACON_DSN');
-        putenv('BEACON_ENVIRONMENT');
-        putenv('BEACON_RELEASE');
+        putenv('BEACON_DSN'); // @phpstan-ignore frankenphp.classic.noPutenv (cleared by tearDown())
+        putenv('BEACON_ENVIRONMENT'); // @phpstan-ignore frankenphp.classic.noPutenv (cleared by tearDown())
+        putenv('BEACON_RELEASE'); // @phpstan-ignore frankenphp.classic.noPutenv (cleared by tearDown())
     }
 
     public function testDefaults(): void
@@ -76,9 +76,9 @@ final class OptionsTest extends TestCase
 
     public function testEnvironmentVariablesFillMissingKeys(): void
     {
-        putenv('BEACON_DSN=https://pk:sk@env.example/2');
-        putenv('BEACON_ENVIRONMENT=staging');
-        putenv('BEACON_RELEASE=9.9.9');
+        putenv('BEACON_DSN=https://pk:sk@env.example/2'); // @phpstan-ignore frankenphp.classic.noPutenv (cleared by tearDown())
+        putenv('BEACON_ENVIRONMENT=staging'); // @phpstan-ignore frankenphp.classic.noPutenv (cleared by tearDown())
+        putenv('BEACON_RELEASE=9.9.9'); // @phpstan-ignore frankenphp.classic.noPutenv (cleared by tearDown())
 
         $options = Options::fromArray([]);
         self::assertSame('env.example', $options->dsn?->getHost());

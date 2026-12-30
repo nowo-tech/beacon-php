@@ -152,7 +152,7 @@ final readonly class Psr18Transport implements TransportInterface
     public static function canWrapWithoutRedirects(ClientInterface $client): bool
     {
         // Always true for the installed symfony/http-client; false for < 6.2 (no withOptions()).
-        return $client instanceof SymfonyPsr18Client && method_exists($client, 'withOptions'); // @phpstan-ignore function.alreadyNarrowedType
+        return $client instanceof SymfonyPsr18Client && method_exists($client, 'withOptions'); // @phpstan-ignore function.alreadyNarrowedType (false with symfony/http-client < 6.2)
     }
 
     private static function header(ResponseInterface $response, string $name): ?string

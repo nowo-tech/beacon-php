@@ -162,7 +162,7 @@ final readonly class BeaconHandler implements HandlerInterface
             $resolved = Logger::toMonologLevel($level); // @phpstan-ignore argument.type (validated by Monolog)
 
             // Monolog 3 returns a Level, Monolog 2 an int.
-            return $resolved instanceof Level ? $resolved->value : (int) $resolved; // @phpstan-ignore instanceof.alwaysTrue
+            return $resolved instanceof Level ? $resolved->value : (int) $resolved; // @phpstan-ignore instanceof.alwaysTrue (an int with Monolog 2)
         }
 
         return $level;

@@ -28,9 +28,9 @@ use function is_string;
  */
 final class Beacon
 {
-    private static ?ClientInterface $client = null;
+    private static ?ClientInterface $client = null; // @phpstan-ignore frankenphp.worker.noMutableStaticProperty (the one global client of the facade, replaced by init() and cleared by close())
 
-    private static ?ErrorHandler $errorHandler = null;
+    private static ?ErrorHandler $errorHandler = null; // @phpstan-ignore frankenphp.worker.noMutableStaticProperty (the one global client of the facade, replaced by init() and cleared by close())
 
     /**
      * @param array<string, mixed>|Options|string $dsnOrOptions DSN string, options array or Options
@@ -49,8 +49,8 @@ final class Beacon
 
         $client = new Client($options);
         self::close();
-        self::$client       = $client;
-        self::$errorHandler = ErrorHandler::register($client, $options->errorHandler, $options->shutdownTimeout);
+        self::$client       = $client; // @phpstan-ignore frankenphp.worker.noMutableStaticProperty (the one global client of the facade, replaced by init() and cleared by close())
+        self::$errorHandler = ErrorHandler::register($client, $options->errorHandler, $options->shutdownTimeout); // @phpstan-ignore frankenphp.worker.noMutableStaticProperty (the one global client of the facade, replaced by init() and cleared by close())
 
         return $client;
     }
@@ -61,7 +61,7 @@ final class Beacon
     public static function setClient(?ClientInterface $client): void
     {
         self::close();
-        self::$client = $client;
+        self::$client = $client; // @phpstan-ignore frankenphp.worker.noMutableStaticProperty (the one global client of the facade, replaced by init() and cleared by close())
     }
 
     /**
@@ -221,8 +221,8 @@ final class Beacon
         }
 
         self::$errorHandler?->unregister();
-        self::$errorHandler = null;
-        self::$client       = null;
+        self::$errorHandler = null; // @phpstan-ignore frankenphp.worker.noMutableStaticProperty (the one global client of the facade, replaced by init() and cleared by close())
+        self::$client       = null; // @phpstan-ignore frankenphp.worker.noMutableStaticProperty (the one global client of the facade, replaced by init() and cleared by close())
 
         return $flushed;
     }

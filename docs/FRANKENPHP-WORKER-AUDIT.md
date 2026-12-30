@@ -55,10 +55,20 @@ that and nothing more: **no kernel reset, no services resetter**.
 process state. Each finding is either bounded request state cleared by `reset()` or an intentional process-wide
 hook; none is fixed by changing the code without removing a feature.
 
-- **PHPStan** (`phpstan.neon.dist`): `frankenphp.worker.noMutableStaticProperty`, `noSetErrorExceptionHandler`,
-  `noPersistentIniSet` and `noRegisterShutdownFunction` are ignored for `src/Beacon.php`,
-  `src/ErrorHandler/ErrorHandler.php` and `src/Ingest/IngestPathResolver.php` only. Tests that install and restore
-  process handlers, `putenv` values or `exit` in a smoke script are ignored for those test files only.
+- **PHPStan**: each line carries its own `@phpstan-ignore` with the identifier and the reason, so a new finding in
+  the same file is reported. `phpstan.neon.dist` ignores no FrankenPHP rule.
+
+  | File | Identifier (`frankenphp.worker.*`) | Lines | Why |
+  |------|------------------------------------|-------|-----|
+  | `src/Beacon.php` | `noMutableStaticProperty` | the two static properties and their writes in `init()`, `setClient()`, `close()` | The facade is the one global client; `init()` closes the previous one, `close()` clears it |
+  | `src/Ingest/IngestPathResolver.php` | `noMutableStaticProperty` | `$shared` and its creation in `shared()` | One capability per ingest target, at most 32, no request data |
+  | `src/ErrorHandler/ErrorHandler.php` | `noMutableStaticProperty` | `$registered` and its write in `registerShutdownFunction()` | Keeps a handler alive until `unregister()`, one entry per handler |
+  | `src/ErrorHandler/ErrorHandler.php` | `noSetErrorExceptionHandler` | the two `register*Handler()` methods; the two `isCurrent*Handler()` probes | The handlers are the feature and `unregister()` restores the previous ones; a probe restores the handler on the next line |
+  | `src/ErrorHandler/ErrorHandler.php` | `noRegisterShutdownFunction` | `registerShutdownFunction()` | A fatal error is only visible at shutdown; the function holds a weak reference |
+  | `src/ErrorHandler/ErrorHandler.php` | `noPersistentIniSet` | `raiseMemoryLimit()` | Only after an out-of-memory fatal, when the process is ending |
+
+  Tests that install and restore process handlers, the error level, the memory limit or `putenv` values, and the
+  `exit` of the smoke script, are ignored on their lines in the same way.
 - **Igor** (`igor-baseline.json`): every entry carries its reason: buffers and the scope are request state cleared by
   `Client::reset()`; queue counters are bounded and flushed; the error handler is the feature; the `Beacon` facade is
   the documented single global client.

@@ -45,19 +45,19 @@ final class ErrorHandlerTest extends TestCase
     // PHPUnit lowers error_reporting() while a test runs (its handler takes everything); applications run with E_ALL.
     protected function setUp(): void
     {
-        $this->errorReporting = error_reporting(E_ALL);
+        $this->errorReporting = error_reporting(E_ALL); // @phpstan-ignore frankenphp.worker.noErrorReportingMutation (the test sets the level and restores it)
     }
 
     protected function tearDown(): void
     {
-        error_reporting($this->errorReporting);
+        error_reporting($this->errorReporting); // @phpstan-ignore frankenphp.worker.noErrorReportingMutation (the test sets the level and restores it)
     }
 
     public function testCapturesWarningsWithBundleShapeAndChainsThePreviousHandler(): void
     {
         $client   = new RecordingClient();
         $previous = [];
-        set_error_handler(static function (int $type, string $message) use (&$previous): bool {
+        set_error_handler(static function (int $type, string $message) use (&$previous): bool { // @phpstan-ignore frankenphp.worker.noSetErrorExceptionHandler (the test installs a handler and restores it)
             $previous[] = $message;
 
             return true;
@@ -101,11 +101,11 @@ final class ErrorHandlerTest extends TestCase
     {
         $client  = new RecordingClient();
         $handler = new ErrorHandler($client, captureSilenced: true);
-        $level   = error_reporting(0);
+        $level   = error_reporting(0); // @phpstan-ignore frankenphp.worker.noErrorReportingMutation (the test sets the level and restores it)
         try {
             $handler->handleError(E_WARNING, 'silenced', 'f.php', 2);
         } finally {
-            error_reporting($level);
+            error_reporting($level); // @phpstan-ignore frankenphp.worker.noErrorReportingMutation (the test sets the level and restores it)
         }
         self::assertCount(1, $client->events);
 
@@ -130,7 +130,7 @@ final class ErrorHandlerTest extends TestCase
     {
         $client    = new RecordingClient();
         $forwarded = [];
-        set_exception_handler(static function (Throwable $throwable) use (&$forwarded): void {
+        set_exception_handler(static function (Throwable $throwable) use (&$forwarded): void { // @phpstan-ignore frankenphp.worker.noSetErrorExceptionHandler (the test installs a handler and restores it)
             $forwarded[] = $throwable;
         });
         $handler = new ErrorHandler($client, flushTimeout: 0.5);
@@ -212,15 +212,15 @@ final class ErrorHandlerTest extends TestCase
         $limit   = ini_get('memory_limit');
 
         try {
-            ini_set('memory_limit', '-1');
+            ini_set('memory_limit', '-1'); // @phpstan-ignore frankenphp.worker.noPersistentIniSet (the test restores the limit in its finally block)
             $handler->captureFatalError(['type' => E_ERROR, 'message' => 'Allowed memory size of 1 bytes exhausted', 'file' => 'a', 'line' => 1]);
             self::assertSame('-1', ini_get('memory_limit'));
 
-            ini_set('memory_limit', '1G');
+            ini_set('memory_limit', '1G'); // @phpstan-ignore frankenphp.worker.noPersistentIniSet (the test restores the limit in its finally block)
             $handler->captureFatalError(['type' => E_ERROR, 'message' => 'Allowed memory size of 2 bytes exhausted', 'file' => 'a', 'line' => 2]);
             self::assertNotSame('1G', ini_get('memory_limit'));
         } finally {
-            ini_set('memory_limit', $limit);
+            ini_set('memory_limit', $limit); // @phpstan-ignore frankenphp.worker.noPersistentIniSet (the test restores the limit in its finally block)
         }
 
         self::assertCount(2, $client->events);
@@ -256,20 +256,20 @@ final class ErrorHandlerTest extends TestCase
         $client = new RecordingClient();
 
         $handler      = ErrorHandler::register($client, ['errors' => ErrorHandler::DEFAULT_LEVELS, 'capture_silenced' => false, 'exceptions' => true, 'fatal' => true, 'swallow' => false], 0.25);
-        $currentError = set_error_handler(static fn (): bool => false);
+        $currentError = set_error_handler(static fn (): bool => false); // @phpstan-ignore frankenphp.worker.noSetErrorExceptionHandler (the test installs a handler and restores it)
         restore_error_handler();
-        $currentException = set_exception_handler(null);
+        $currentException = set_exception_handler(null); // @phpstan-ignore frankenphp.worker.noSetErrorExceptionHandler (the test installs a handler and restores it)
         restore_exception_handler();
         $handler->unregister();
 
         self::assertNotNull($currentError);
         self::assertNotNull($currentException);
-        $afterError = set_error_handler(static fn (): bool => false);
+        $afterError = set_error_handler(static fn (): bool => false); // @phpstan-ignore frankenphp.worker.noSetErrorExceptionHandler (the test installs a handler and restores it)
         restore_error_handler();
         self::assertNotSame($currentError, $afterError);
 
         $flushOnly = ErrorHandler::register($client, null);
-        $before    = set_error_handler(static fn (): bool => false);
+        $before    = set_error_handler(static fn (): bool => false); // @phpstan-ignore frankenphp.worker.noSetErrorExceptionHandler (the test installs a handler and restores it)
         restore_error_handler();
         self::assertSame($afterError, $before);
         $flushOnly->unregister();
@@ -281,13 +281,13 @@ final class ErrorHandlerTest extends TestCase
         $handler->registerErrorHandler();
         $handler->registerExceptionHandler();
         $later = static fn (): bool => true;
-        set_error_handler($later);
-        set_exception_handler(static function (): void {
+        set_error_handler($later); // @phpstan-ignore frankenphp.worker.noSetErrorExceptionHandler (the test installs a handler and restores it)
+        set_exception_handler(static function (): void { // @phpstan-ignore frankenphp.worker.noSetErrorExceptionHandler (the test installs a handler and restores it)
         });
 
         $handler->unregister();
 
-        $top = set_error_handler(static fn (): bool => false);
+        $top = set_error_handler(static fn (): bool => false); // @phpstan-ignore frankenphp.worker.noSetErrorExceptionHandler (the test installs a handler and restores it)
         restore_error_handler();
         self::assertSame($later, $top);
 

@@ -12,39 +12,16 @@ parameters:
         - tests
     excludePaths:
         - vendor/*
-        - tests/Parity/BundleUserProvider.php
+        # Need the BeaconBundle classes, which are only mapped for the live parity run (BEACON_BUNDLE_SRC).
+        - tests/Parity/*
+        - tests/Fixtures/Golden/GoldenCases.php
     treatPhpDocTypesAsCertain: false
     reportUnmatchedIgnoredErrors: false
     parallel:
         maximumNumberOfProcesses: 2
+    # The intentional process-wide state (REQ-CS-005) is ignored inline, line by line and with its reason: see
+    # docs/FRANKENPHP-WORKER-AUDIT.md.
     ignoreErrors:
-        # REQ-CS-005, justified process-wide state of a framework-free client (docs/FRANKENPHP-WORKER-AUDIT.md):
-        # the `Beacon` facade holds the one global client, `ErrorHandler` installs the process error / exception / shutdown
-        # handlers (restored by unregister(), bounded reserved memory) and `IngestPathResolver::shared()` holds a
-        # server-capability cache of at most 32 entries without request, user or tenant data. Hosts call reset() between
-        # requests (tests/Unit/WorkerRequestLoopTest.php).
-        -
-            identifiers:
-                - frankenphp.worker.noMutableStaticProperty
-                - frankenphp.worker.noSetErrorExceptionHandler
-                - frankenphp.worker.noPersistentIniSet
-                - frankenphp.worker.noRegisterShutdownFunction
-            paths:
-                - src/Beacon.php
-                - src/ErrorHandler/ErrorHandler.php
-                - src/Ingest/IngestPathResolver.php
-        # Tests install and restore the process handlers / environment on purpose (every test restores what it changed).
-        -
-            identifiers:
-                - frankenphp.worker.noErrorReportingMutation
-                - frankenphp.worker.noPersistentIniSet
-                - frankenphp.worker.noSetErrorExceptionHandler
-                - frankenphp.classic.noPutenv
-                - frankenphp.classic.noExitOrDie
-            paths:
-                - tests/Unit/ErrorHandler/ErrorHandlerTest.php
-                - tests/Unit/OptionsTest.php
-                - tests/Smoke/no-mbstring.php
         # Tests read decoded envelope JSON (mixed) and assert on it; src/ gets no such exemption.
         -
             identifiers:
@@ -58,12 +35,3 @@ parameters:
                 - staticMethod.alreadyNarrowedType
                 - return.unusedType
             path: tests/*
-        # BeaconBundle classes are only mapped for the live parity run (BEACON_BUNDLE_SRC).
-        -
-            identifiers:
-                - class.notFound
-                - method.notFound
-                - interface.notFound
-            paths:
-                - tests/Parity/*
-                - tests/Fixtures/Golden/GoldenCases.php

@@ -58,7 +58,7 @@ test: ensure-up
 	$(COMPOSE) exec -T php $(COMPOSER_BIN) test
 
 test-coverage: ensure-up
-	$(COMPOSE) exec -T php $(COMPOSER_BIN) test-coverage | tee coverage-php.txt
+	bash -o pipefail -c '$(COMPOSE) exec -T php $(COMPOSER_BIN) test-coverage | tee coverage-php.txt'
 	sh ./.scripts/php-coverage-percent.sh coverage-php.txt
 
 # One throwaway container per PHP version (vendor/ is resolved for platform PHP 8.2, so it runs on every version).

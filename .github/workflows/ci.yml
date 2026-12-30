@@ -188,6 +188,8 @@ jobs:
       - name: Run tests with coverage
         env:
           BEACON_BUNDLE_SRC: ${{ github.workspace }}/.bundle/src
+        # `shell: bash` adds pipefail: without it a test failure is hidden by the pipe into tee.
+        shell: bash
         run: composer test-coverage | tee coverage-php.txt
 
       - name: Enforce coverage

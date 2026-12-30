@@ -5,6 +5,10 @@
 **Status**: Implemented (0.2.x)
 **Input**: Existing package `nowo-tech/beacon-php` (Beacon SDK plan 2026-11-09)
 
+Related docs: [spec-driven development](../../docs/SPEC-DRIVEN-DEVELOPMENT.md),
+[installation](../../docs/INSTALLATION.md), [configuration](../../docs/CONFIGURATION.md), [usage](../../docs/USAGE.md),
+[privacy](../../docs/PRIVACY.md), [security](../../docs/SECURITY.md), [code inventory](code-inventory.md).
+
 ## Summary
 
 beacon-php is the framework-free PHP client of Beacon. It captures exceptions, messages, PHP errors and fatal errors,
